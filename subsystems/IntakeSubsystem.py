@@ -18,6 +18,7 @@ class IntakeSubsystemClass(commands2.Subsystem):
         # Settings for motors
         self.brakMode = phoenix6.signals.NeutralModeValue(1)
         self.Intakeintakemotor.setNeutralMode(self.brakMode)
+        self.Intakeintakemotor.set(-0.1)
         
     def periodic(self):
         # SmartDashboard
@@ -38,5 +39,9 @@ class IntakeSubsystemClass(commands2.Subsystem):
         # else:
         #     self.Intakeintakemotor.set(ELEC.OutakeSpeed)
     
-    def Stop(self):
-        self.Intakeintakemotor.set(0)
+    def Stop(self, mode):
+        
+        if mode:
+            self.Intakeintakemotor.set(0)
+        else:
+            self.Intakeintakemotor.set(-0.1)

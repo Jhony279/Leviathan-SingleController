@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 7.13,
+        "x": 7.15,
         "y": 4.0
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.673783690672513,
-        "y": 4.0
+        "x": 6.59878217777074,
+        "y": 4.008841063759592
       },
       "isLocked": false,
       "linkedName": "MidStart"
@@ -20,8 +20,8 @@
         "y": 3.870440340909091
       },
       "prevControl": {
-        "x": 7.291314933745543,
-        "y": 3.870440340909091
+        "x": 7.131971434688522,
+        "y": 3.833753577388026
       },
       "nextControl": null,
       "isLocked": false,
@@ -48,7 +48,7 @@
   "folder": "MidOneL4Coral",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 180.0
+    "rotation": 0.0
   },
   "useDefaultConstraints": false
 }

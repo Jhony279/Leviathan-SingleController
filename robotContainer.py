@@ -56,7 +56,7 @@ class RobotContainer:
         
         #Command groups
         self.teleopL2 = commands2.ParallelCommandGroup(WristL2(self.wristsub), ElevatorL2(self.elevatorsub))
-        self.teleopL3 = commands2.ParallelCommandGroup(WristL3(self.wristsub), ElevatorL3(self.elevatorsub))
+        self.teleopL3 = commands2.ParallelCommandGroup(WristL3(self.wristsub), ElevatorL3(self.elevatorsub, self.wristsub))
         self.teleopL4 = commands2.ParallelCommandGroup(WristL4(self.wristsub), ElevatorL4(self.elevatorsub))
         self.teleopGroundIntake = commands2.ParallelCommandGroup(WristGroundIntake(self.wristsub), ElevatorHome(self.elevatorsub))
         self.teleopStation = commands2.ParallelCommandGroup(WristStation(self.wristsub), ElevatorToStation(self.elevatorsub, self.wristsub))
@@ -94,9 +94,11 @@ class RobotContainer:
         
         # Configure Bindings
         self.configureButtonBindings()
-        self.autoChooser = AutoBuilder.buildAutoChooser("AutoDriveBack")
+        self.autoChooser = AutoBuilder.buildAutoChooser("MidAutoDriveBack")
         SmartDashboard.putData("Auto Chooser", self.autoChooser)
         logger.info("Robot container created")
+        self.autoChooser.addOption("LeftAutoDriveBack", PathPlannerAuto("LeftAutoDriveBack"))
+        self.autoChooser.addOption("RightAutoDriveBack", PathPlannerAuto("RightAutoDriveBack"))
         self.autoChooser.addOption("LeftAuto", PathPlannerAuto("LeftAuto"))
         self.autoChooser.addOption("RightAuto", PathPlannerAuto("RightAuto"))
         self.autoChooser.addOption("MidOneL4Coral", PathPlannerAuto("MidOneL4Coral"))
@@ -117,24 +119,24 @@ class RobotContainer:
         self.drivetrainSub.setDefaultCommand(driveWithJoystickCommand(self.drivetrainSub, self.visionSub)) # Additional Buttons used: A
         
         # # Intake Intake Commands
-        self.OperatorController.leftBumper().onTrue(IntakeCommand(self.Intakesub))
-        self.OperatorController.leftBumper().onFalse(IntakeStop(self.Intakesub))
-        self.OperatorController.rightBumper().onTrue(OutakeCommand(self.Intakesub))
-        self.OperatorController.rightBumper().onFalse(IntakeStop(self.Intakesub))
+        self.DriverController.leftBumper().onTrue(IntakeCommand(self.Intakesub))
+        self.DriverController.leftBumper().whileFalse(IntakeStop(self.Intakesub, self.wristsub))
+        self.DriverController.rightBumper().onTrue(OutakeCommand(self.Intakesub))
+        self.DriverController.rightBumper().whileFalse(IntakeStop(self.Intakesub, self.wristsub))
         
         # # Hang Commands
-        self.DriverController.povDown().whileTrue(hangBackwards(self.hangSub))
-        self.DriverController.povDown().whileFalse(hangStop(self.hangSub))
-        self.DriverController.povUp().whileTrue(hangForward(self.hangSub))
-        self.DriverController.povUp().whileFalse(hangStop(self.hangSub))
+        self.DriverController.povLeft().whileTrue(hangBackwards(self.hangSub))
+        self.DriverController.povLeft().whileFalse(hangStop(self.hangSub))
+        self.DriverController.povRight().whileTrue(hangForward(self.hangSub))
+        self.DriverController.povRight().whileFalse(hangStop(self.hangSub))
         
         # # Elevator and Wrist Teleop PID Commands (Considering making it to "on true" to only have to press once)
-        self.OperatorController.a().whileTrue(self.teleopL2) # Alge L2 & coral L2
-        self.OperatorController.x().whileTrue(self.teleopL3) # Alge L3 & coral L3
-        self.OperatorController.y().whileTrue(self.teleopL4) # Barge & coral L4
-        self.OperatorController.b().whileTrue(self.teleopStation) # Human Player & Processor
-        self.OperatorController.povDown().whileTrue(self.teleopHome) # Home robot
-        self.OperatorController.povUp().whileTrue(self.teleopGroundIntake) # Home robot
+        self.DriverController.a().whileTrue(self.teleopL2) # Alge L2 & coral L2
+        self.DriverController.x().whileTrue(self.teleopL3) # Alge L3 & coral L3
+        self.DriverController.y().whileTrue(self.teleopL4) # Barge & coral L4
+        self.DriverController.b().whileTrue(self.teleopStation) # Human Player & Processor
+        self.DriverController.povDown().whileTrue(self.teleopHome) # Home robot
+        self.DriverController.povUp().whileTrue(self.teleopGroundIntake) # Home robot
         
         # Elevator PID Commands
         # self.OperatorController.a().whileTrue(ElevatorL2(self.elevatorsub))
@@ -149,10 +151,10 @@ class RobotContainer:
         # self.OperatorController.b().whileTrue(WristHome(self.wristsub))
         
         # Change target mode for wrist
-        self.OperatorController.start().onTrue(CoralMode(self.wristsub))
-        self.OperatorController.button(7).onTrue(AlgaeMode(self.wristsub))
+        self.DriverController.start().onTrue(CoralMode(self.wristsub, self.ledsub))
+        self.DriverController.button(7).onTrue(AlgaeMode(self.wristsub, self.ledsub))
         
-        # LEDS
-        self.OperatorController.a().onTrue(SetLEDColorCommand(self.ledsub, (0, 255, 0)))  # Green
-        self.OperatorController.b().onTrue(SetLEDColorCommand(self.ledsub, (255, 0, 0)))  # Red
-        self.OperatorController.povDown().onTrue(SetLEDColorCommand(self.ledsub, (0, 0, 0)))  # Off
+        # # LEDS
+        # self.OperatorController.button(7).onTrue(SetLEDColorCommand(self.ledsub, (0, 255, 255)))  # cyan
+        # self.OperatorController.start().onTrue(SetLEDColorCommand(self.ledsub, (255, 255, 255)))  # white
+        # self.OperatorController.povDown().onTrue(SetLEDColorCommand(self.ledsub, (0, 0, 0)))  # Off

@@ -1,5 +1,6 @@
 import wpilib
 import commands2
+from subsystems.WristSubsystem import WristSubsystemClass
 from subsystems.IntakeSubsystem import IntakeSubsystemClass
 import logging
 logger = logging.getLogger("Intakesubsystemlogger")
@@ -31,12 +32,16 @@ class OutakeCommand(commands2.Command):
         return True
 
 class IntakeStop(commands2.Command):
-    def __init__(self, Intakesubsystem: IntakeSubsystemClass) -> None:
+    def __init__(self, Intakesubsystem: IntakeSubsystemClass, WristSubsystem: WristSubsystemClass) -> None:
         self.Intakesub = Intakesubsystem
+        self.WristSub = WristSubsystem
 
     def initialize(self):
-        self.Intakesub.Stop()
         logger.info("Intake stop initialized")
+        
+    def execute(self):
+        mode = self.WristSub.coralMode
+        self.Intakesub.Stop(mode)
 
     def isFinished(self):
         return True
